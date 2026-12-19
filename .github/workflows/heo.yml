@@ -1,0 +1,53 @@
+name: Heo nhac cho an
+
+on:
+  schedule:
+    - cron: '0 1,5,9,13 * * *'   # 8h, 12h, 16h, 20h gio Viet Nam
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  nhac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Gui thong bao
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+        run: |
+          npm i web-push@3 --silent
+          cat > push.mjs <<'EOF'
+          import webpush from 'web-push';
+          const KEY = 'AIzaSyBG7SnjgxJ4kUH-yncRzn4eMxAQYFf-2mA';
+          const PUB = 'BBhagFxQKAdadl2oBUgq2TMK6dKFZuu4Ayqen9mnab2_czBQoYJgcxWudKMge8ZtAvmA3x0Nn3PdWYRgkaMSl60';
+          webpush.setVapidDetails('https://phuongonline.github.io/heo/', PUB, process.env.VAPID_PRIVATE);
+          const vn = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
+          const today = vn(Date.now()), yest = vn(Date.now() - 864e5);
+          let token = '', sent = 0, skip = 0;
+          do {
+            const url = 'https://firestore.googleapis.com/v1/projects/phuong-online/databases/(default)/documents/heo?pageSize=300&key=' + KEY + (token ? '&pageToken=' + token : '');
+            const r = await fetch(url); const j = await r.json();
+            if (!r.ok) { console.log('Loi doc Firestore', r.status, JSON.stringify(j)); process.exit(1); }
+            for (const d of j.documents || []) {
+              const f = d.fields || {}; const sub = f.sub?.stringValue; const last = f.lastFed?.stringValue || '';
+              if (!sub || last === today) { skip++; continue; }
+              const hungry = last && last < yest;
+              const msg = hungry
+                ? { title: 'Heo Đất đói lắm 😭', body: 'Tôi đói lắm, cho tôi ăn đi!' }
+                : { title: 'Heo Đất 🐷', body: 'Ụt ịt! Cho tôi xin ít tiền lẻ nhé!' };
+              try { await webpush.sendNotification(JSON.parse(sub), JSON.stringify({ ...msg, url: './?qr=1' }), { TTL: 4 * 3600, urgency: 'high' }); sent++; }
+              catch (e) { console.log('Khong gui duoc', d.name.split('/').pop(), e.statusCode || e.message); }
+            }
+            token = j.nextPageToken || '';
+          } while (token);
+          console.log('Da gui', sent, '- bo qua', skip);
+          EOF
+          node push.mjs
+      - name: Giu lich chay khong bi tat
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/heo.yml/enable" || true
