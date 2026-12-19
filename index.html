@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Heo Đất</title>
+<meta name="theme-color" content="#fde7ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Heo Đất">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#fff6f9;--ink:#3a2030;--mut:#8a6a7a;--card:#fff;--line:#f3d6e1;--pri:#e0457b;--pig:#f8a9c6;--pigD:#e47aa2;--pigL:#fcd3e2}
+body.doi{--pig:#ef5350;--pigD:#c62828;--pigL:#f8a5a3;--bg:#fff4f3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:background .6s}
+main{max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:4px 0 0;display:flex;justify-content:space-between;align-items:center}
+h2{font-size:18px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.mut{color:var(--mut);font-size:15px}
+button{font:inherit;border:0;border-radius:14px;padding:12px 16px;background:#f6e3ea;color:var(--ink);cursor:pointer;min-height:46px}
+button.pri{background:var(--pri);color:#fff;font-weight:600}
+button.big{width:100%;font-size:19px;padding:16px;border-radius:18px}
+button:disabled{opacity:.5}
+button.link{background:none;padding:6px;min-height:0;color:var(--pri);font-size:15px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+input,select{width:100%;font:inherit;padding:11px 12px;border:1px solid #e8c8d5;border-radius:12px;background:#fff;color:var(--ink);min-height:46px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stage{text-align:center;margin-top:6px;position:relative}
+.bubble{display:inline-block;background:#fff;border:2px solid var(--pigD);border-radius:20px;padding:10px 16px;font-weight:600;max-width:90%;position:relative;transition:border-color .6s}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-10px;border:10px solid transparent;border-top-color:var(--pigD);border-bottom:0}
+svg.pig{width:min(78vw,320px);height:auto;display:block;margin:6px auto 0}
+.pig .b{fill:var(--pig);transition:fill .6s}.pig .d{fill:var(--pigD);transition:fill .6s}.pig .l{fill:var(--pigL);transition:fill .6s}
+.pig .sd{stroke:var(--pigD);transition:stroke .6s}
+.pig .happy,.pig .sad,.pig .wait{display:none}
+body.no .pig .happy,body.doi .pig .sad,body.cho .pig .wait{display:inline}
+body.doi svg.pig{animation:shake 1.2s infinite}
+body.no svg.pig{animation:bob 2.4s ease-in-out infinite}
+svg.pig.eat{animation:eat .7s ease 2!important}
+@keyframes shake{0%,100%{transform:rotate(0)}10%{transform:rotate(-3deg)}20%{transform:rotate(3deg)}30%{transform:rotate(-2deg)}40%{transform:rotate(0)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes eat{30%{transform:scale(1.08,.94)}60%{transform:scale(.96,1.05)}}
+.coin{position:absolute;left:50%;top:40%;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe98a,#f2b705);border:3px solid #d99a00;font-weight:800;color:#8a5a00;display:flex;align-items:center;justify-content:center;animation:drop 1s ease-in forwards}
+@keyframes drop{0%{transform:translateY(-160px);opacity:1}80%{transform:translateY(20px);opacity:1}100%{transform:translateY(30px) scale(.4);opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:20px;color:var(--pri)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.cal span{aspect-ratio:1;border-radius:50%;background:#f1e6ea;font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.cal span.f{background:#f48fb1;color:#fff;font-weight:700}.cal span.m{background:#e53935;color:#fff}.cal span.t{outline:2px solid var(--pri)}
+.sheet{position:fixed;inset:0;background:rgba(40,10,25,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet>div{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;max-width:300px;margin:8px auto}
+.qr img{width:100%;display:block}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:15px}
+.kv button{min-height:34px;padding:4px 10px;font-size:14px}
+.ok{color:#2e7d32;font-weight:600}.warn{background:#fff4e0;border:1px solid #f3d19c;border-radius:14px;padding:12px;font-size:15px}
+.steps{padding-left:20px;margin:6px 0}.steps li{margin:4px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="cho">
+<main id="app"></main>
+
+<template id="pigTpl">
+<svg class="pig" viewBox="0 0 260 220" role="img" aria-label="Chú heo đất">
+  <!-- đuôi -->
+  <path d="M232 118c14-4 16 12 6 14s-8-14 4-16" fill="none" class="sd" stroke-width="5" stroke-linecap="round"/>
+  <!-- chân -->
+  <rect x="62" y="168" width="28" height="34" rx="12" class="d"/>
+  <rect x="170" y="168" width="28" height="34" rx="12" class="d"/>
+  <!-- thân -->
+  <ellipse cx="140" cy="128" rx="96" ry="66" class="b"/>
+  <ellipse cx="150" cy="150" rx="60" ry="30" class="l" opacity=".55"/>
+  <rect x="80" y="168" width="28" height="36" rx="12" class="b"/>
+  <rect x="188" y="168" width="28" height="36" rx="12" class="b"/>
+  <!-- khe bỏ tiền -->
+  <rect x="122" y="66" width="44" height="9" rx="4.5" fill="#7a3550" opacity=".75"/>
+  <!-- tai -->
+  <path d="M58 64 L50 26 L88 50 Z" class="d"/>
+  <path d="M106 52 L118 18 L134 56 Z" class="d"/>
+  <!-- đầu -->
+  <circle cx="86" cy="104" r="52" class="b"/>
+  <!-- má -->
+  <ellipse cx="62" cy="122" rx="11" ry="7" fill="#ff7fa6" opacity=".5"/>
+  <ellipse cx="122" cy="124" rx="9" ry="6" fill="#ff7fa6" opacity=".5"/>
+  <!-- mõm -->
+  <ellipse cx="72" cy="128" rx="26" ry="19" class="l"/>
+  <ellipse cx="64" cy="128" rx="5" ry="7" class="d"/>
+  <ellipse cx="81" cy="128" rx="5" ry="7" class="d"/>
+  <!-- mắt: no (cười híp) -->
+  <g class="happy" fill="none" stroke="#3a2030" stroke-width="4.5" stroke-linecap="round">
+    <path d="M60 96 q8 -9 16 0"/><path d="M100 96 q8 -9 16 0"/>
+    <path d="M60 150 q12 10 24 0"/>
+  </g>
+  <!-- mắt: đang chờ -->
+  <g class="wait">
+    <circle cx="68" cy="96" r="7" fill="#3a2030"/><circle cx="108" cy="96" r="7" fill="#3a2030"/>
+    <circle cx="70.5" cy="93.5" r="2.4" fill="#fff"/><circle cx="110.5" cy="93.5" r="2.4" fill="#fff"/>
+    <ellipse cx="72" cy="152" rx="6" ry="5" fill="#7a3550"/>
+  </g>
+  <!-- mắt: đói (buồn, khóc) -->
+  <g class="sad">
+    <path d="M56 92 l20 -7 M120 92 l-20 -7" stroke="#3a2030" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="68" cy="99" r="6" fill="#3a2030"/><circle cx="108" cy="99" r="6" fill="#3a2030"/>
+    <path d="M112 108 q-5 12 0 16 q5 -4 0 -16z" fill="#64b5f6"/>
+    <path d="M60 158 q12 -12 24 0" fill="none" stroke="#3a2030" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+</svg>
+</template>
+
+<script>
+// ====== Cài đặt chung ======
+const API_KEY='AIzaSyBG7SnjgxJ4kUH-yncRzn4eMxAQYFf-2mA', PROJECT='phuong-online';
+const VAPID_PUBLIC='BBhagFxQKAdadl2oBUgq2TMK6dKFZuu4Ayqen9mnab2_czBQoYJgcxWudKMge8ZtAvmA3x0Nn3PdWYRgkaMSl60';
+const BANKS=[["970436","Vietcombank"],["970415","VietinBank"],["970418","BIDV"],["970405","Agribank"],["970407","Techcombank"],["970422","MB Bank"],["970416","ACB"],["970432","VPBank"],["970423","TPBank"],["970403","Sacombank"],["970441","VIB"],["970443","SHB"],["970437","HDBank"],["970448","OCB"],["970426","MSB"],["970440","SeABank"],["970431","Eximbank"],["970449","LPBank"],["970428","Nam A Bank"],["970409","Bac A Bank"],["970425","ABBANK"],["970454","BVBank (Viet Capital)"],["970452","KienlongBank"],["970412","PVcomBank"],["970419","NCB"],["970427","VietABank"],["970433","Vietbank"],["970438","BaoViet Bank"],["970400","Saigonbank"],["970430","PGBank"],["970429","SCB"],["546034","CAKE by VPBank"],["546035","Ubank by VPBank"],["963388","Timo"],["970424","Shinhan Bank"],["970457","Woori Bank"],["422589","CIMB"],["970458","UOB"]];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=n=>(Math.round(n)||0).toLocaleString('vi-VN')+'đ';
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n))};
+const today=()=>dkey(new Date());
+const bankName=b=>(BANKS.find(x=>x[0]===b)||['',b])[1];
+const qrUrl=(s,amt)=>`https://img.vietqr.io/image/${encodeURIComponent(s.bin)}-${encodeURIComponent(s.acc)}-compact2.png?amount=${Math.round(amt)}&addInfo=${encodeURIComponent('Nuoi heo '+today().slice(8)+'/'+today().slice(5,7))}&accountName=${encodeURIComponent(s.holder||'')}`;
+const standalone=()=>window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+
+// ====== Lưu dữ liệu trên máy ======
+let S;
+function load(){try{S=JSON.parse(localStorage.getItem('heo')||'null')}catch(e){S=null}
+  if(!S)S={id:'',bin:'',acc:'',holder:'',mode:'fixed',amt:10000,min:2000,max:20000,feeds:{},created:today(),sub:'',day:null};
+  if(!S.id){const a=new Uint8Array(16);crypto.getRandomValues(a);S.id='h'+[...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  S.feeds=S.feeds||{}}
+function save(){try{localStorage.setItem('heo',JSON.stringify(S))}catch(e){}}
+
+function todayAmt(){
+  if(S.mode!=='random')return S.amt;
+  if(!S.day||S.day.d!==today()){const lo=Math.max(1000,Math.min(S.min,S.max)),hi=Math.max(S.min,S.max);
+    const v=Math.round((lo+Math.random()*(hi-lo))/1000)*1000;S.day={d:today(),a:v};save()}
+  return S.day.a}
+function lastFed(){const k=Object.keys(S.feeds).sort();return k.length?k[k.length-1]:''}
+function mood(){
+  const t=today();if(S.feeds[t])return 'no';
+  const y=addDays(t,-1),lf=lastFed();
+  if(lf?lf<y:S.created<y)return 'doi';
+  return 'cho'}
+function streak(){let n=0,k=today();if(!S.feeds[k])k=addDays(k,-1);while(S.feeds[k]){n++;k=addDays(k,-1)}return n}
+function total(){return Object.values(S.feeds).reduce((a,b)=>a+b,0)}
+
+// ====== Đồng bộ lên máy chủ để nhắc ======
+async function sync(){
+  if(!S.sub)return;
+  const url=`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/heo/${S.id}?key=${API_KEY}&updateMask.fieldPaths=sub&updateMask.fieldPaths=lastFed`;
+  try{const r=await fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{sub:{stringValue:S.sub},lastFed:{stringValue:lastFed()}}})});
+    if(!r.ok)console.warn('sync',r.status,await r.text())}catch(e){console.warn(e)}}
+
+function b64(s){const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+async function enablePush(){
+  const msg=$('nMsg');msg.textContent='Đang bật…';
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){msg.textContent='Bạn chưa cho phép thông báo. Vào Cài đặt iPhone → Thông báo → Heo Đất để bật.';return}
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID_PUBLIC)});
+    S.sub=JSON.stringify(sub);save();await sync();
+    reg.showNotification('Heo Đất',{body:'Ụt ịt! Từ giờ ngày nào tôi cũng xin bạn ít tiền lẻ nhé 🐷',icon:'icon-192.png',tag:'heo'});
+    render();
+  }catch(e){msg.textContent='Lỗi: '+e.message}}
+
+// ====== Giao diện ======
+function render(){
+  const app=$('app');
+  if(!S.bin||!S.acc){return renderSetup()}
+  const m=mood();document.body.className=m;
+  const say={no:'No căng rồi! Cảm ơn chủ nhân 💕 Mai cho tôi ăn tiếp nhé!',cho:`Ụt ịt… Cho tôi xin ${vnd(todayAmt())} tiền lẻ nhé!`,doi:'Tôi đói lắm, cho tôi ăn đi! 😭'}[m];
+  app.innerHTML=`<h1><span>🐷 Heo Đất</span><button class="link" id="bSet">Cài đặt</button></h1>
+  <div class="stage" id="stage"><div class="bubble">${esc(say)}</div><div id="pigBox"></div></div>
+  ${m==='no'?`<p class="ok" style="text-align:center">✓ Hôm nay đã cho ăn ${vnd(S.feeds[today()])}</p><p style="text-align:center"><button class="link" id="bUndo">Bấm nhầm? Huỷ lần cho ăn hôm nay</button></p>`
+    :`<button class="pri big" id="bFeed">Cho heo ăn ${vnd(todayAmt())}</button>`}
+  <div class="card stats"><div><b>${vnd(total())}</b><span class="mut">Đã nuôi</span></div><div><b>${streak()}</b><span class="mut">Ngày liên tiếp</span></div><div><b>${Object.keys(S.feeds).length}</b><span class="mut">Ngày no</span></div></div>
+  <div class="card"><h2>28 ngày qua</h2><div class="cal">${cal()}</div><p class="mut" style="margin:8px 0 0">Hồng: được ăn · Đỏ: bị bỏ đói</p></div>
+  ${notifCard()}`;
+  $('pigBox').appendChild($('pigTpl').content.cloneNode(true));
+  $('bSet').onclick=renderSetup;
+  $('bFeed')&&($('bFeed').onclick=openQR);
+  $('bUndo')&&($('bUndo').onclick=()=>{if(confirm('Huỷ lần cho ăn hôm nay?')){delete S.feeds[today()];save();sync();render()}});
+  $('bPush')&&($('bPush').onclick=enablePush);
+}
+function cal(){let h='';const t=today();for(let i=27;i>=0;i--){const k=addDays(t,-i),f=S.feeds[k];
+  const cls=f?'f':(k<t&&k>=S.created?'m':'');h+=`<span class="${cls}${k===t?' t':''}" title="${k}">${+k.slice(8)}</span>`}return h}
+function notifCard(){
+  if(S.sub&&typeof Notification!=='undefined'&&Notification.permission==='granted')return `<div class="card"><h2>Thông báo</h2><p class="ok" style="margin:0">✓ Đã bật. Heo sẽ nhắc lúc 8h, 12h, 16h, 20h nếu hôm đó chưa được ăn.</p></div>`;
+  if(isIOS()&&!standalone())return `<div class="card"><h2>Bật thông báo nhắc hằng ngày</h2><div class="warn">Trên iPhone, phải đưa app ra màn hình chính thì mới nhận được thông báo:</div>
+    <ol class="steps"><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên ↑) của Safari.</li><li>Chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.</li><li>Mở app <b>Heo Đất</b> vừa hiện trên màn hình chính, nhập lại thông tin ngân hàng, rồi bấm <b>Bật thông báo</b>.</li></ol></div>`;
+  if(!pushOK())return `<div class="card"><h2>Thông báo</h2><p class="mut" style="margin:0">Máy này chưa hỗ trợ thông báo web. iPhone cần iOS 16.4 trở lên.</p></div>`;
+  return `<div class="card"><h2>Bật thông báo nhắc hằng ngày</h2><p class="mut">Heo sẽ xin tiền lẻ lúc 8h, 12h, 16h, 20h. Cho ăn rồi thì hôm đó không nhắc nữa.</p><button class="pri" id="bPush">Bật thông báo</button> <span id="nMsg" class="mut"></span></div>`}
+
+function openQR(){
+  const a=todayAmt(),el=document.createElement('div');el.className='sheet';
+  el.innerHTML=`<div><h2 style="text-align:center">Cho heo ăn ${vnd(a)}</h2>
+  <div class="qr"><img src="${esc(qrUrl(S,a))}" alt="Mã QR chuyển ${vnd(a)}"></div>
+  <div class="kv"><span class="mut">Ngân hàng</span><b>${esc(bankName(S.bin))}</b><span></span>
+  <span class="mut">Số TK</span><b>${esc(S.acc)}</b><button data-c="${esc(S.acc)}">Chép</button>
+  <span class="mut">Số tiền</span><b>${vnd(a)}</b><button data-c="${a}">Chép</button></div>
+  <p class="mut">Cách quét mã trên chính điện thoại này: <b>nhấn giữ ảnh QR → Lưu vào Ảnh</b>, mở app ngân hàng → Quét QR → chọn <b>ảnh</b> vừa lưu. Hoặc chép số TK và số tiền để chuyển.</p>
+  <button class="pri big" id="bDone">✓ Tôi đã chuyển xong</button>
+  <p style="text-align:center;margin:8px 0 0"><button class="link" id="bClose">Để sau</button></p></div>`;
+  document.body.appendChild(el);
+  el.onclick=e=>{if(e.target===el)el.remove();const c=e.target.closest('[data-c]');if(c){navigator.clipboard?.writeText(c.dataset.c).then(()=>{c.textContent='Đã chép'})}};
+  $('bClose').onclick=()=>el.remove();
+  $('bDone').onclick=()=>{el.remove();feed(a)};
+}
+function feed(a){
+  S.feeds[today()]=a;save();sync();render();
+  const st=$('stage'),c=document.createElement('div');c.className='coin';c.textContent='₫';st.appendChild(c);
+  const p=st.querySelector('svg.pig');p.classList.add('eat');setTimeout(()=>{c.remove();p.classList.remove('eat')},1500);
+  navigator.vibrate?.(60);
+}
+
+function renderSetup(){
+  document.body.className='cho';
+  const first=!S.bin;
+  $('app').innerHTML=`<h1><span>🐷 ${first?'Chào chủ nhân!':'Cài đặt'}</span>${first?'':'<button class="link" id="bBack">Xong</button>'}</h1>
+  ${first?'<div class="stage"><div class="bubble">Tôi là heo đất. Ngày nào tôi cũng xin chút tiền lẻ để để dành cho bạn!</div><div id="pigBox"></div></div>':''}
+  <form class="card" id="f"><h2>Tiền lẻ chuyển vào đâu?</h2>
+  <div class="warn">Nên dùng <b>một tài khoản riêng để tiết kiệm</b> (ví dụ tài khoản phụ, Cake, Timo…), khác tài khoản tiêu hằng ngày. Chuyển từ tài khoản chính sang tài khoản này thì tiền mới thật sự được để dành.</div>
+  <label for="sBin">Ngân hàng</label><select id="sBin" required><option value="">— Chọn —</option>${BANKS.map(b=>`<option value="${b[0]}"${b[0]===S.bin?' selected':''}>${esc(b[1])}</option>`).join('')}</select>
+  <label for="sAcc">Số tài khoản</label><input id="sAcc" inputmode="numeric" required value="${esc(S.acc)}">
+  <label for="sHolder">Tên chủ tài khoản</label><input id="sHolder" required value="${esc(S.holder)}" placeholder="VD: NGUYEN VAN A" style="text-transform:uppercase">
+  <h2 style="margin-top:18px">Mỗi ngày cho heo ăn bao nhiêu?</h2>
+  <select id="sMode"><option value="fixed"${S.mode==='fixed'?' selected':''}>Cố định mỗi ngày</option><option value="random"${S.mode==='random'?' selected':''}>Ngẫu nhiên trong khoảng (vui hơn)</option></select>
+  <div id="fx"><label for="sAmt">Số tiền mỗi ngày (đ)</label><input id="sAmt" type="number" inputmode="numeric" min="1000" step="1000" value="${S.amt}"></div>
+  <div id="rd" class="row"><div><label for="sMin">Từ (đ)</label><input id="sMin" type="number" inputmode="numeric" min="1000" step="1000" value="${S.min}"></div><div><label for="sMax">Đến (đ)</label><input id="sMax" type="number" inputmode="numeric" min="1000" step="1000" value="${S.max}"></div></div>
+  <p style="margin-top:16px"><button class="pri big" type="submit">${first?'Bắt đầu nuôi heo':'Lưu'}</button></p>
+  <p class="mut" style="margin:0">Mọi thông tin chỉ lưu trên điện thoại này. Máy chủ chỉ biết hôm nay heo đã được ăn chưa để nhắc bạn.</p></form>`;
+  if(first)$('pigBox').appendChild($('pigTpl').content.cloneNode(true));
+  const tog=()=>{const r=$('sMode').value==='random';$('fx').hidden=r;$('rd').hidden=!r};$('sMode').onchange=tog;tog();
+  $('bBack')&&($('bBack').onclick=render);
+  $('f').onsubmit=e=>{e.preventDefault();
+    const n=id=>Math.max(1000,Math.round((+$(id).value||0)/1000)*1000);
+    const mode=$('sMode').value;
+    if(mode!==S.mode||(mode==='random'&&(n('sMin')!==S.min||n('sMax')!==S.max)))S.day=null;
+    Object.assign(S,{bin:$('sBin').value,acc:$('sAcc').value.replace(/\s/g,''),holder:$('sHolder').value.trim().toUpperCase(),mode,amt:n('sAmt'),min:n('sMin'),max:n('sMax')});
+    save();render();scrollTo(0,0)};
+}
+
+// ====== Khởi động ======
+load();save();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
+render();
+if(new URLSearchParams(location.search).has('qr')&&S.bin&&!S.feeds[today()])openQR();
+sync();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+</script>
+</body>
+</html>
