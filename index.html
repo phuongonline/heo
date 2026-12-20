@@ -13,6 +13,9 @@
 <link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#fff6f9;--ink:#3a2030;--mut:#8a6a7a;--card:#fff;--line:#f3d6e1;--pri:#e0457b;--pig:#f8a9c6;--pigD:#e47aa2;--pigL:#fcd3e2}
+body.lv1{--pig:#cfd8dc;--pigD:#90a4ae;--pigL:#eef2f4}
+body.lv2{--pig:#ffd54f;--pigD:#f2a900;--pigL:#fff3c4}
+body.lv3{--pig:#b3e5fc;--pigD:#29b6f6;--pigL:#e8f7ff}
 body.doi{--pig:#ef5350;--pigD:#c62828;--pigL:#f8a5a3;--bg:#fff4f3}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:background .6s}
@@ -71,6 +74,18 @@ svg.pig.eat{animation:eat .7s ease 2!important}
 .hist>div:last-child{border-bottom:0}.hist button{min-height:0;padding:2px;color:var(--mut)}
 svg.pig.thin{animation:thin 1.8s ease}
 @keyframes thin{25%,75%{transform:scale(.86,1)}}
+.pig .acc{display:none}
+body.lv1 .pig .bow,body.lv2 .pig .crown,body.lv3 .pig .dcrown,body.lv3 .pig .spark{display:inline}
+.pig .spark{animation:twinkle 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.pig .s2{animation-delay:.5s}.pig .s3{animation-delay:1s}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+.lvl{display:flex;gap:12px;align-items:center}.lvl .ic{font-size:34px}
+.bar{height:12px;border-radius:8px;background:#f1e6ea;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--pri);border-radius:8px;transition:width .6s}
+.party{position:fixed;inset:0;background:rgba(40,10,25,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
+.party>div{background:#fff;border-radius:22px;padding:22px;text-align:center;max-width:360px;animation:pop .5s ease}
+.party .big1{font-size:64px;line-height:1}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.code{font:700 18px ui-monospace,Menlo,monospace;letter-spacing:1px;background:#f6e3ea;border-radius:12px;padding:12px;text-align:center;word-break:break-all;user-select:all;-webkit-user-select:all}
 .bankgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bankbtn{display:block;text-align:center;padding:12px 8px;border-radius:12px;background:#f6e3ea;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .kv{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:15px}
@@ -112,6 +127,13 @@ svg.pig.thin{animation:thin 1.8s ease}
   <ellipse cx="119" cy="152" rx="5.5" ry="8" class="d"/>
   <ellipse cx="141" cy="152" rx="5.5" ry="8" class="d"/>
 
+  <!-- NƠ (heo bạc) -->
+  <g class="acc bow"><path d="M46 52 L70 62 L46 76 Z" fill="#ff5c8a"/><path d="M94 52 L70 62 L94 76 Z" fill="#ff5c8a"/><circle cx="70" cy="64" r="7" fill="#ff2e6e"/></g>
+  <!-- VƯƠNG MIỆN VÀNG -->
+  <g class="acc crown"><path d="M98 46 L104 14 L118 32 L130 8 L142 32 L156 14 L162 46 Z" fill="#ffc400" stroke="#c78b00" stroke-width="3" stroke-linejoin="round"/><circle cx="130" cy="30" r="5" fill="#e53935"/><circle cx="111" cy="36" r="3.5" fill="#1e88e5"/><circle cx="149" cy="36" r="3.5" fill="#1e88e5"/></g>
+  <!-- VƯƠNG MIỆN KIM CƯƠNG -->
+  <g class="acc dcrown"><path d="M98 46 L104 14 L118 32 L130 8 L142 32 L156 14 L162 46 Z" fill="#e1f5fe" stroke="#0288d1" stroke-width="3" stroke-linejoin="round"/><path d="M122 30 L130 20 L138 30 L130 42 Z" fill="#4fc3f7" stroke="#0277bd" stroke-width="2"/><path d="M106 34 L111 28 L116 34 L111 40 Z" fill="#81d4fa"/><path d="M144 34 L149 28 L154 34 L149 40 Z" fill="#81d4fa"/></g>
+  <g class="acc spark" fill="#4fc3f7"><path class="spark" d="M30 40 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path class="spark s2" d="M228 96 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path class="spark s3" d="M218 30 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/></g>
   <!-- NO: mắt cười, miệng há, tim -->
   <g class="happy">
     <g fill="none" stroke="#3a2030" stroke-width="5" stroke-linecap="round">
@@ -174,8 +196,25 @@ let S;
 function load(){try{S=JSON.parse(localStorage.getItem('heo')||'null')}catch(e){S=null}
   if(!S)S={id:'',bin:'',acc:'',holder:'',mode:'fixed',amt:10000,min:2000,max:20000,feeds:{},created:today(),sub:'',day:null};
   if(!S.id){const a=new Uint8Array(16);crypto.getRandomValues(a);S.id='h'+[...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  if(!S.bk){const a=new Uint8Array(16);crypto.getRandomValues(a);S.bk=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
   S.feeds=S.feeds||{}}
-function save(){try{localStorage.setItem('heo',JSON.stringify(S))}catch(e){}}
+let bkT;
+function save(){try{localStorage.setItem('heo',JSON.stringify(S))}catch(e){}clearTimeout(bkT);bkT=setTimeout(backup,1500)}
+const FS=`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+async function backup(){
+  if(!S.bin)return;
+  try{const d=JSON.stringify({...S,sub:''});
+    const r=await fetch(`${FS}/heo_bk/${S.bk}?key=${API_KEY}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{d:{stringValue:d},at:{stringValue:new Date().toISOString()}}})});
+    if(r.ok){S.bkAt=Date.now();try{localStorage.setItem('heo',JSON.stringify(S))}catch(e){}}else console.warn('backup',r.status)}catch(e){console.warn(e)}}
+async function restore(code){
+  code=String(code||'').toLowerCase().replace(/[^0-9a-f]/g,'');
+  if(code.length!==32)throw new Error('Mã khôi phục phải có 32 ký tự.');
+  const r=await fetch(`${FS}/heo_bk/${code}?key=${API_KEY}`);
+  if(r.status===404||r.status===403)throw new Error('Không tìm thấy bản sao lưu với mã này.');
+  if(!r.ok)throw new Error('Lỗi mạng, thử lại sau.');
+  const j=await r.json();const d=JSON.parse(j.fields.d.stringValue);
+  d.sub='';d.bk=code;S=d;load2();save();}
+function load2(){S.feeds=S.feeds||{}}
 
 function todayAmt(){
   if(S.mode!=='random')return S.amt;
@@ -190,6 +229,11 @@ function mood(){
   return 'cho'}
 function streak(){let n=0,k=today();if(!S.feeds[k])k=addDays(k,-1);while(S.feeds[k]){n++;k=addDays(k,-1)}return n}
 function total(){return Object.values(S.feeds).reduce((a,b)=>a+b,0)}
+const LV=[[0,'Heo đất','🐷'],[15e6,'Heo bạc đội nơ','🎀'],[50e6,'Heo vàng đội vương miện','👑'],[80e6,'Heo kim cương','💎']];
+function level(b){let i=0;LV.forEach((x,j)=>{if(b>=x[0])i=j});return i}
+function avgDaily(){const t=today();let sum=0;for(let i=0;i<30;i++)sum+=S.feeds[addDays(t,-i)]||0;
+  const days=Math.max(1,Math.min(30,Math.round((new Date(t)-new Date(S.created))/864e5)+1));return sum/days}
+function eta(left){const a=avgDaily();if(a<=0)return null;const d=Math.ceil(left/a);const k=addDays(today(),d);return {d,k}}
 function spent(){return (S.wd||[]).reduce((a,b)=>a+b.a,0)}
 function balance(){return total()-spent()}
 const REASONS=['Khẩn cấp','Mua đồ cần thiết','Trả nợ','Đi chơi, mua sắm','Khác'];
@@ -220,7 +264,9 @@ async function enablePush(){
 function render(){
   const app=$('app');
   if(!S.bin||!S.acc){return renderSetup()}
-  const m=mood();document.body.className=m;
+  const m=mood(),bal=balance(),lv=level(bal);document.body.className=m+' lv'+lv;
+  if(S.lv===undefined)S.lv=lv;
+  if(lv!==S.lv){const up=lv>S.lv;S.lv=lv;save();setTimeout(()=>party(up,lv),400)}
   const say={no:'No căng rồi! Cảm ơn chủ nhân 💕 Mai cho tôi ăn tiếp nhé!',cho:`Ụt ịt… Cho tôi xin ${vnd(todayAmt())} tiền lẻ nhé!`,doi:'Tôi đói lắm, cho tôi ăn đi! 😭'}[m];
   app.innerHTML=`<h1><span>🐷 Heo Đất</span><button class="link" id="bSet">Cài đặt</button></h1>
   <div class="stage" id="stage"><div class="bubble">${esc(say)}</div><div id="pigBox"></div></div>
@@ -232,6 +278,9 @@ function render(){
   <div class="card"><div class="bal"><span class="mut">Trong heo đang có</span><b>${vnd(balance())}</b></div>
     <div class="stats"><div><b>${vnd(total())}</b><span class="mut">Đã nuôi</span></div><div><b class="neg">${vnd(spent())}</b><span class="mut">Đã rút</span></div><div><b>${streak()}</b><span class="mut">Ngày liên tiếp</span></div></div>
     <p style="text-align:center;margin:10px 0 0"><button id="bWd" class="sm">💸 Rút tiền ra</button></p></div>
+  ${levelCard(bal,lv)}
+  ${goalCard(bal)}
+  ${bankCard(bal)}
   ${histCard()}
   <div class="card"><h2>28 ngày qua</h2><div class="cal">${cal()}</div><p class="mut" style="margin:8px 0 0">Hồng: được ăn · Đỏ: bị bỏ đói</p></div>
   ${notifCard()}`;
@@ -241,9 +290,45 @@ function render(){
   $('bMore')&&($('bMore').onclick=()=>openQR(true));
   $('bUndo')&&($('bUndo').onclick=undoLast);
   $('bWd').onclick=openWd;
+  $('bGoal')&&($('bGoal').onclick=openGoal);
+  $('bGoalDel')&&($('bGoalDel').onclick=()=>{if(confirm('Xoá mục tiêu này?')){delete S.goal;save();render()}});
+  $('bBankOk')&&($('bBankOk').onclick=()=>{S.bankNote=Math.floor(bal/5e6);save();render()});
   document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wd,w=S.wd[i];if(w&&confirm(`Xoá lần rút ${vnd(w.a)} ngày ${ddmm(w.d)}? (dùng khi ghi nhầm)`)){S.wd.splice(i,1);save();render()}});
   $('bPush')&&($('bPush').onclick=enablePush);
 }
+function levelCard(bal,lv){
+  const cur=LV[lv],nx=LV[lv+1];
+  if(!nx)return `<div class="card lvl"><span class="ic">${cur[2]}</span><div><b>${cur[1]}</b><p class="mut" style="margin:2px 0 0">Hạng cao nhất rồi! Giữ vững nhé 💎</p></div></div>`;
+  const pct=Math.min(100,Math.round((bal-cur[0])/(nx[0]-cur[0])*100));
+  return `<div class="card"><div class="lvl"><span class="ic">${cur[2]}</span><div style="flex:1"><b>${cur[1]}</b><p class="mut" style="margin:2px 0 0">Còn ${vnd(nx[0]-bal)} nữa để thành <b>${nx[1]}</b> ${nx[2]}</p><div class="bar"><i style="width:${pct}%"></i></div></div></div></div>`}
+function goalCard(bal){
+  if(!S.goal)return `<div class="card"><h2>🎯 Mục tiêu tiết kiệm</h2><p class="mut" style="margin:0 0 10px">Đặt một mục tiêu để heo biết bạn đang để dành cho việc gì.</p><button class="pri" id="bGoal">Đặt mục tiêu</button></div>`;
+  const g=S.goal,pct=Math.min(100,Math.round(bal/g.amt*100)),left=g.amt-bal;
+  let note;
+  if(left<=0)note='🎉 Đã đạt mục tiêu! Giỏi quá!';
+  else{const e=eta(left);note=e?`Nuôi đều như 30 ngày qua thì khoảng <b>${ddmm(e.k)}/${e.k.slice(0,4)}</b> là đạt (còn ${e.d} ngày).`:'Cho heo ăn đều để app tính được ngày đạt mục tiêu.'}
+  return `<div class="card"><h2>🎯 ${esc(g.name)}</h2><p style="margin:0"><b>${vnd(bal)}</b> / ${vnd(g.amt)} · ${pct}%</p><div class="bar"><i style="width:${pct}%"></i></div><p class="mut" style="margin:8px 0">${note}</p><button class="link" id="bGoal">Sửa</button> <button class="link" id="bGoalDel">Xoá</button></div>`}
+function bankCard(bal){
+  const k=Math.floor(bal/5e6);if(k<1||k<=(S.bankNote||0))return '';
+  return `<div class="card"><h2>🏦 Heo đã có ${vnd(bal)}</h2><p class="mut" style="margin:0 0 10px">Số tiền này nằm không trong tài khoản thì lãi rất thấp. Bạn có thể gửi một phần vào <b>sổ tiết kiệm có kỳ hạn online</b> ngay trong app ngân hàng để được lãi cao hơn. Tiền trong sổ vẫn là của heo, không cần ghi là rút.</p><button class="sm" id="bBankOk">Đã biết, nhắc lại khi heo có thêm 5 triệu</button></div>`}
+function party(up,lv){
+  const x=LV[lv],el=document.createElement('div');el.className='party';
+  el.innerHTML=up?`<div><div class="big1">${x[2]}🎉</div><h2 style="margin:10px 0 4px">Lên hạng!</h2><p>Heo của bạn đã thành <b>${x[1]}</b>!</p><button class="pri big">Tuyệt vời!</button></div>`
+    :`<div><div class="big1">😢</div><h2 style="margin:10px 0 4px">Heo bị tụt hạng</h2><p>Rút tiền nên heo giờ chỉ còn là <b>${x[1]}</b>. Cho heo ăn lại để lên hạng nhé!</p><button class="pri big">Mình sẽ cố</button></div>`;
+  document.body.appendChild(el);el.querySelector('button').onclick=()=>el.remove();navigator.vibrate?.(up?[60,40,60]:120)}
+function openGoal(){
+  const g=S.goal||{},el=document.createElement('div');el.className='sheet';
+  el.innerHTML=`<div><h2 style="text-align:center">🎯 Mục tiêu tiết kiệm</h2>
+  <label for="gN">Để dành cho việc gì?</label><input id="gN" maxlength="40" value="${esc(g.name||'')}" placeholder="VD: Quỹ khẩn cấp, Mua xe, Trả nợ…">
+  <label for="gA">Cần bao nhiêu tiền (đ)</label><input id="gA" type="text" inputmode="numeric" value="${g.amt?(+g.amt).toLocaleString('vi-VN'):''}" placeholder="VD: 10.000.000" style="font-size:20px;font-weight:700;text-align:center">
+  <p id="gM" class="bad" style="min-height:1.2em;margin:8px 0 0"></p>
+  <button class="pri big" id="gS">Lưu mục tiêu</button><p style="text-align:center;margin:8px 0 0"><button class="link" id="gX">Đóng</button></p></div>`;
+  document.body.appendChild(el);
+  $('gA').oninput=()=>{const n=$('gA').value.replace(/\D/g,'');$('gA').value=n?(+n).toLocaleString('vi-VN'):''};
+  el.onclick=e=>{if(e.target===el)el.remove()};$('gX').onclick=()=>el.remove();
+  $('gS').onclick=()=>{const name=$('gN').value.trim(),amt=+$('gA').value.replace(/\D/g,'');
+    if(!name){$('gM').textContent='Đặt tên cho mục tiêu.';return}if(amt<10000){$('gM').textContent='Nhập số tiền mục tiêu.';return}
+    S.goal={name,amt};save();el.remove();render()}}
 function histCard(){
   const items=[...(S.log||[]).map(x=>({...x,k:'f'})),...(S.wd||[]).map((x,i)=>({...x,k:'w',i}))].sort((a,b)=>b.ts-a.ts).slice(0,30);
   if(!items.length)return '';
@@ -285,11 +370,11 @@ function openWd(){
 function cal(){let h='';const t=today();for(let i=27;i>=0;i--){const k=addDays(t,-i),f=S.feeds[k];
   const cls=f?'f':(k<t&&k>=S.created?'m':'');h+=`<span class="${cls}${k===t?' t':''}" title="${k}">${+k.slice(8)}</span>`}return h}
 function notifCard(){
-  if(S.sub&&typeof Notification!=='undefined'&&Notification.permission==='granted')return `<div class="card"><h2>Thông báo</h2><p class="ok" style="margin:0">✓ Đã bật. Heo sẽ nhắc lúc 8h, 12h, 16h, 20h nếu hôm đó chưa được ăn.</p></div>`;
+  if(S.sub&&typeof Notification!=='undefined'&&Notification.permission==='granted')return `<div class="card"><h2>Thông báo</h2><p class="ok" style="margin:0">✓ Đã bật. Từ 7h đến 22h, mỗi giờ heo sẽ đòi ăn một lần. Ban đêm heo ngủ, không làm phiền.</p></div>`;
   if(isIOS()&&!standalone())return `<div class="card"><h2>Bật thông báo nhắc hằng ngày</h2><div class="warn">Trên iPhone, phải đưa app ra màn hình chính thì mới nhận được thông báo:</div>
     <ol class="steps"><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên ↑) của Safari.</li><li>Chọn <b>Thêm vào MH chính</b> → <b>Thêm</b>.</li><li>Mở app <b>Heo Đất</b> vừa hiện trên màn hình chính, nhập lại thông tin ngân hàng, rồi bấm <b>Bật thông báo</b>.</li></ol></div>`;
   if(!pushOK())return `<div class="card"><h2>Thông báo</h2><p class="mut" style="margin:0">Máy này chưa hỗ trợ thông báo web. iPhone cần iOS 16.4 trở lên.</p></div>`;
-  return `<div class="card"><h2>Bật thông báo nhắc hằng ngày</h2><p class="mut">Heo sẽ xin tiền lẻ lúc 8h, 12h, 16h, 20h. Cho ăn rồi thì hôm đó không nhắc nữa.</p><button class="pri" id="bPush">Bật thông báo</button> <span id="nMsg" class="mut"></span></div>`}
+  return `<div class="card"><h2>Bật thông báo nhắc hằng ngày</h2><p class="mut">Từ 7h đến 22h, mỗi giờ heo đòi ăn một lần. Cho ăn rồi heo vẫn đòi ăn thêm 🍪</p><button class="pri" id="bPush">Bật thông báo</button> <span id="nMsg" class="mut"></span></div>`}
 
 function openQR(extra){
   let a=extra?0:todayAmt();
@@ -362,10 +447,17 @@ function renderSetup(){
   <div id="fx"><label for="sAmt">Số tiền mỗi ngày (đ)</label><input id="sAmt" type="number" inputmode="numeric" min="1000" step="1000" value="${S.amt}"></div>
   <div id="rd" class="row"><div><label for="sMin">Từ (đ)</label><input id="sMin" type="number" inputmode="numeric" min="1000" step="1000" value="${S.min}"></div><div><label for="sMax">Đến (đ)</label><input id="sMax" type="number" inputmode="numeric" min="1000" step="1000" value="${S.max}"></div></div>
   <p style="margin-top:16px"><button class="pri big" type="submit">${first?'Bắt đầu nuôi heo':'Lưu'}</button></p>
-  <p class="mut" style="margin:0">Mọi thông tin chỉ lưu trên điện thoại này. Máy chủ chỉ biết hôm nay heo đã được ăn chưa để nhắc bạn.</p></form>`;
+  <p class="mut" style="margin:0">Dữ liệu được lưu trên điện thoại và một bản sao lưu bí mật trên máy chủ. Chỉ ai có mã khôi phục mới xem được.</p></form>
+  ${first?`<div class="card"><h2>Đã từng nuôi heo trên máy khác?</h2><p class="mut" style="margin:0">Nhập mã khôi phục để lấy lại toàn bộ dữ liệu.</p>
+    <input id="rC" placeholder="Dán mã khôi phục 32 ký tự" autocapitalize="off" autocomplete="off" style="margin-top:8px"><p id="rM" class="bad" style="min-height:1.2em;margin:6px 0"></p><button class="sm" id="rGo">Khôi phục</button></div>`
+  :`<div class="card"><h2>🔐 Mã khôi phục</h2><p class="mut" style="margin:0 0 8px">Dùng mã này để lấy lại dữ liệu khi đổi máy hoặc lỡ xoá app. <b>Chụp màn hình và cất kỹ, không đưa cho ai.</b></p>
+    <div class="code">${S.bk.match(/.{4}/g).join('-')}</div>
+    <p style="margin:8px 0 0"><button class="sm" id="cCopy">Chép mã</button> <span class="mut">${S.bkAt?'Sao lưu lần cuối: '+new Date(S.bkAt).toLocaleString('vi-VN'):'Chưa sao lưu'}</span></p></div>`}`;
   if(first)$('pigBox').appendChild($('pigTpl').content.cloneNode(true));
   const tog=()=>{const r=$('sMode').value==='random';$('fx').hidden=r;$('rd').hidden=!r};$('sMode').onchange=tog;tog();
   $('bBack')&&($('bBack').onclick=render);
+  $('cCopy')&&($('cCopy').onclick=()=>navigator.clipboard?.writeText(S.bk).then(()=>{$('cCopy').textContent='Đã chép'}));
+  $('rGo')&&($('rGo').onclick=async()=>{$('rM').textContent='Đang tìm…';try{await restore($('rC').value);render();alert('Đã khôi phục! Nhớ bật lại thông báo nhé.')}catch(e){$('rM').textContent=e.message}});
   $('f').onsubmit=e=>{e.preventDefault();
     const n=id=>Math.max(1000,Math.round((+$(id).value||0)/1000)*1000);
     const mode=$('sMode').value;
