@@ -2,7 +2,7 @@ name: Heo nhac cho an
 
 on:
   schedule:
-    - cron: '0 1,5,9,13 * * *'   # 8h, 12h, 16h, 20h gio Viet Nam
+    - cron: '0 0-15 * * *'   # moi gio tu 7h den 22h gio Viet Nam
   workflow_dispatch:
 
 permissions:
@@ -34,12 +34,15 @@ jobs:
             if (!r.ok) { console.log('Loi doc Firestore', r.status, JSON.stringify(j)); process.exit(1); }
             for (const d of j.documents || []) {
               const f = d.fields || {}; const sub = f.sub?.stringValue; const last = f.lastFed?.stringValue || '';
-              if (!sub || last === today) { skip++; continue; }
+              if (!sub) { skip++; continue; }
               const hungry = last && last < yest;
-              const msg = hungry
-                ? { title: 'Heo Đất đói lắm 😭', body: 'Tôi đói lắm, cho tôi ăn đi!' }
-                : { title: 'Heo Đất 🐷', body: 'Ụt ịt! Cho tôi xin ít tiền lẻ nhé!' };
-              try { await webpush.sendNotification(JSON.parse(sub), JSON.stringify({ ...msg, url: './?qr=1' }), { TTL: 4 * 3600, urgency: 'high' }); sent++; }
+              const more = ['Tôi muốn ăn thêm 🍪', 'Bụng heo vẫn còn chỗ, cho thêm chút nữa nha!', 'Ụt ịt… thêm một đồng xu nữa thôi 🪙', 'Ăn thêm chút là heo mau lớn đó! 🐷', 'Heo thèm ăn vặt quá 🥺'];
+              const msg = last === today
+                ? { title: 'Heo Đất 🐷', body: more[Math.floor(Math.random() * more.length)] }
+                : hungry
+                  ? { title: 'Heo Đất đói lắm 😭', body: 'Tôi đói lắm, cho tôi ăn đi!' }
+                  : { title: 'Heo Đất 🐷', body: 'Ụt ịt! Cho tôi xin ít tiền lẻ nhé!' };
+              try { await webpush.sendNotification(JSON.parse(sub), JSON.stringify({ ...msg, url: './?qr=1' }), { TTL: 3600, urgency: 'high' }); sent++; }
               catch (e) { console.log('Khong gui duoc', d.name.split('/').pop(), e.statusCode || e.message); }
             }
             token = j.nextPageToken || '';
