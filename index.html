@@ -64,6 +64,7 @@ svg.pig.eat{animation:eat .7s ease 2!important}
 .sheet>div{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;max-width:300px;margin:8px auto}
 .qr img{width:100%;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}.chips button{min-height:36px;padding:6px 12px;font-size:15px;font-weight:600}
 .bankgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bankbtn{display:block;text-align:center;padding:12px 8px;border-radius:12px;background:#f6e3ea;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .kv{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:15px}
@@ -213,15 +214,19 @@ function render(){
   const say={no:'No căng rồi! Cảm ơn chủ nhân 💕 Mai cho tôi ăn tiếp nhé!',cho:`Ụt ịt… Cho tôi xin ${vnd(todayAmt())} tiền lẻ nhé!`,doi:'Tôi đói lắm, cho tôi ăn đi! 😭'}[m];
   app.innerHTML=`<h1><span>🐷 Heo Đất</span><button class="link" id="bSet">Cài đặt</button></h1>
   <div class="stage" id="stage"><div class="bubble">${esc(say)}</div><div id="pigBox"></div></div>
-  ${m==='no'?`<p class="ok" style="text-align:center">✓ Hôm nay đã cho ăn ${vnd(S.feeds[today()])}</p><p style="text-align:center"><button class="link" id="bUndo">Bấm nhầm? Huỷ lần cho ăn hôm nay</button></p>`
-    :`<button class="pri big" id="bFeed">Cho heo ăn ${vnd(todayAmt())}</button>`}
+  ${m==='no'?`<p class="ok" style="text-align:center">✓ Hôm nay đã cho ăn ${vnd(S.feeds[today()])}</p>
+    <button class="pri big" id="bMore">🍪 Cho heo ăn thêm</button>
+    <p style="text-align:center;margin:6px 0 0"><button class="link" id="bUndo">Bấm nhầm? Huỷ lần cho ăn gần nhất</button></p>`
+    :`<button class="pri big" id="bFeed">Cho heo ăn ${vnd(todayAmt())}</button>
+    <p style="text-align:center;margin:6px 0 0"><button class="link" id="bMore">Cho ăn số tiền khác</button></p>`}
   <div class="card stats"><div><b>${vnd(total())}</b><span class="mut">Đã nuôi</span></div><div><b>${streak()}</b><span class="mut">Ngày liên tiếp</span></div><div><b>${Object.keys(S.feeds).length}</b><span class="mut">Ngày no</span></div></div>
   <div class="card"><h2>28 ngày qua</h2><div class="cal">${cal()}</div><p class="mut" style="margin:8px 0 0">Hồng: được ăn · Đỏ: bị bỏ đói</p></div>
   ${notifCard()}`;
   $('pigBox').appendChild($('pigTpl').content.cloneNode(true));
   $('bSet').onclick=renderSetup;
-  $('bFeed')&&($('bFeed').onclick=openQR);
-  $('bUndo')&&($('bUndo').onclick=()=>{if(confirm('Huỷ lần cho ăn hôm nay?')){delete S.feeds[today()];save();sync();render()}});
+  $('bFeed')&&($('bFeed').onclick=()=>openQR(false));
+  $('bMore')&&($('bMore').onclick=()=>openQR(true));
+  $('bUndo')&&($('bUndo').onclick=undoLast);
   $('bPush')&&($('bPush').onclick=enablePush);
 }
 function cal(){let h='';const t=today();for(let i=27;i>=0;i--){const k=addDays(t,-i),f=S.feeds[k];
@@ -233,31 +238,60 @@ function notifCard(){
   if(!pushOK())return `<div class="card"><h2>Thông báo</h2><p class="mut" style="margin:0">Máy này chưa hỗ trợ thông báo web. iPhone cần iOS 16.4 trở lên.</p></div>`;
   return `<div class="card"><h2>Bật thông báo nhắc hằng ngày</h2><p class="mut">Heo sẽ xin tiền lẻ lúc 8h, 12h, 16h, 20h. Cho ăn rồi thì hôm đó không nhắc nữa.</p><button class="pri" id="bPush">Bật thông báo</button> <span id="nMsg" class="mut"></span></div>`}
 
-function openQR(){
-  const a=todayAmt(),el=document.createElement('div');el.className='sheet';
-  el.innerHTML=`<div><h2 style="text-align:center">Cho heo ăn ${vnd(a)}</h2>
-  <div class="qr"><img src="${esc(qrUrl(S,a))}" alt="Mã QR chuyển ${vnd(a)}"></div>
+function openQR(extra){
+  let a=extra?0:todayAmt();
+  const el=document.createElement('div');el.className='sheet';
+  el.innerHTML=`<div><h2 style="text-align:center">${extra?'Cho heo ăn thêm 🍪':'Cho heo ăn hôm nay'}</h2>
+  <label for="qAmt" style="margin-top:4px">Số tiền (đ)</label>
+  <input id="qAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="Nhập số tiền tuỳ thích" value="${a?a.toLocaleString('vi-VN'):''}" style="font-size:22px;font-weight:700;text-align:center">
+  <div class="chips">${[10000,20000,50000,100000,200000,500000].map(v=>`<button type="button" data-v="${v}">${v>=1e6?v/1e6+'tr':v/1000+'k'}</button>`).join('')}</div>
+  <div class="qr" id="qBox"></div>
   <div class="kv"><span class="mut">Ngân hàng</span><b>${esc(bankName(S.bin))}</b><span></span>
   <span class="mut">Số TK</span><b>${esc(S.acc)}</b><button data-c="${esc(S.acc)}">Chép</button>
-  <span class="mut">Số tiền</span><b>${vnd(a)}</b><button data-c="${a}">Chép</button></div>
+  <span class="mut">Số tiền</span><b id="qShow"></b><button id="qCopy">Chép</button></div>
   <button class="big" id="bApps" style="margin-top:12px">🏦 Chuyển khoản bằng app ngân hàng</button>
-  <div id="appList" hidden style="margin-top:10px"><div class="bankgrid">${APPS.map(x=>`<a class="bankbtn" href="${esc(dl(x[0],a))}" data-acc="${esc(S.acc)}">${esc(x[1])}${x[2]?' ⚡':''}</a>`).join('')}</div>
+  <div id="appList" hidden style="margin-top:10px"><div class="bankgrid">${APPS.map(x=>`<a class="bankbtn" data-app="${x[0]}">${esc(x[1])}${x[2]?' ⚡':''}</a>`).join('')}</div>
   <p class="mut" style="margin:8px 0 0">⚡ App tự điền sẵn số tài khoản và số tiền. App khác chỉ mở lên: số tài khoản đã được chép sẵn, bạn dán vào, hoặc quét ảnh QR.</p></div>
-  <p class="mut">Cách quét mã trên chính điện thoại này: <b>nhấn giữ ảnh QR → Lưu vào Ảnh</b>, mở app ngân hàng → Quét QR → chọn <b>ảnh</b> vừa lưu. Hoặc chép số TK và số tiền để chuyển.</p>
+  <p class="mut">Cách quét mã trên chính điện thoại này: <b>nhấn giữ ảnh QR → Lưu vào Ảnh</b>, mở app ngân hàng → Quét QR → chọn <b>ảnh</b> vừa lưu.</p>
   <button class="pri big" id="bDone">✓ Tôi đã chuyển xong</button>
   <p style="text-align:center;margin:8px 0 0"><button class="link" id="bClose">Để sau</button></p></div>`;
   document.body.appendChild(el);
+  let tm;
+  const upd=(now)=>{
+    a=Math.round(+($('qAmt').value.replace(/\D/g,''))||0);
+    $('qShow').textContent=a?vnd(a):'—';
+    $('bDone').disabled=a<1000;
+    el.querySelectorAll('.bankbtn').forEach(b=>{b.href=a>=1000?dl(b.dataset.app,a):'#'});
+    clearTimeout(tm);
+    const draw=()=>{$('qBox').innerHTML=a>=1000?`<img src="${esc(qrUrl(S,a))}" alt="Mã QR chuyển ${vnd(a)}">`:'<p class="mut" style="text-align:center;padding:40px 8px;margin:0">Nhập số tiền (từ 1.000đ) để hiện mã QR</p>'};
+    now?draw():tm=setTimeout(draw,500);
+  };
+  $('qAmt').oninput=()=>{const n=$('qAmt').value.replace(/\D/g,'');$('qAmt').value=n?(+n).toLocaleString('vi-VN'):'';upd()};
+  el.querySelectorAll('.chips [data-v]').forEach(b=>b.onclick=()=>{$('qAmt').value=(+b.dataset.v).toLocaleString('vi-VN');upd(true)});
+  upd(true);
+  if(extra)setTimeout(()=>$('qAmt').focus(),300);
   el.onclick=e=>{if(e.target===el)el.remove();const c=e.target.closest('[data-c]');if(c){navigator.clipboard?.writeText(c.dataset.c).then(()=>{c.textContent='Đã chép'})}};
+  $('qCopy').onclick=()=>{if(a)navigator.clipboard?.writeText(String(a)).then(()=>{$('qCopy').textContent='Đã chép'})};
   $('bClose').onclick=()=>el.remove();
   $('bApps').onclick=()=>{$('appList').hidden=!$('appList').hidden};
-  el.querySelectorAll('.bankbtn').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard?.writeText(S.acc).catch(()=>{})}));
-  $('bDone').onclick=()=>{el.remove();feed(a)};
+  el.querySelectorAll('.bankbtn').forEach(b=>b.addEventListener('click',e=>{if(a<1000){e.preventDefault();$('qAmt').focus();return}navigator.clipboard?.writeText(S.acc).catch(()=>{})}));
+  $('bDone').onclick=()=>{if(a<1000)return;el.remove();feed(a)};
 }
 function feed(a){
-  S.feeds[today()]=a;save();sync();render();
+  const t=today();S.feeds[t]=(S.feeds[t]||0)+a;S.log=S.log||[];S.log.push({d:t,a,ts:Date.now()});
+  save();sync();render();
   const st=$('stage'),c=document.createElement('div');c.className='coin';c.textContent='₫';st.appendChild(c);
   const p=st.querySelector('svg.pig');p.classList.add('eat');setTimeout(()=>{c.remove();p.classList.remove('eat')},1500);
   navigator.vibrate?.(60);
+}
+function undoLast(){
+  const t=today(),L=(S.log||[]).filter(x=>x.d===t);
+  if(!L.length){if(confirm('Huỷ lần cho ăn hôm nay?')){delete S.feeds[t];save();sync();render()}return}
+  const last=L[L.length-1];
+  if(!confirm(`Huỷ lần cho ăn ${vnd(last.a)} vừa rồi?`))return;
+  S.log.splice(S.log.lastIndexOf(last),1);
+  const left=(S.feeds[t]||0)-last.a;if(left>0)S.feeds[t]=left;else delete S.feeds[t];
+  save();sync();render();
 }
 
 function renderSetup(){
@@ -291,7 +325,7 @@ function renderSetup(){
 load();save();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 render();
-if(new URLSearchParams(location.search).has('qr')&&S.bin&&!S.feeds[today()])openQR();
+if(new URLSearchParams(location.search).has('qr')&&S.bin&&!S.feeds[today()])openQR(false);
 sync();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 </script>
