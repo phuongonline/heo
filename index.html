@@ -65,6 +65,12 @@ svg.pig.eat{animation:eat .7s ease 2!important}
 .qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;max-width:300px;margin:8px auto}
 .qr img{width:100%;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}.chips button{min-height:36px;padding:6px 12px;font-size:15px;font-weight:600}
+.bal{text-align:center;margin-bottom:12px}.bal b{display:block;font-size:30px;color:var(--pri)}
+.neg{color:#c62828!important}.pos{color:#2e7d32}
+.hist>div{display:grid;grid-template-columns:44px 1fr auto 28px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hist>div:last-child{border-bottom:0}.hist button{min-height:0;padding:2px;color:var(--mut)}
+svg.pig.thin{animation:thin 1.8s ease}
+@keyframes thin{25%,75%{transform:scale(.86,1)}}
 .bankgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bankbtn{display:block;text-align:center;padding:12px 8px;border-radius:12px;background:#f6e3ea;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .kv{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:15px}
@@ -184,6 +190,10 @@ function mood(){
   return 'cho'}
 function streak(){let n=0,k=today();if(!S.feeds[k])k=addDays(k,-1);while(S.feeds[k]){n++;k=addDays(k,-1)}return n}
 function total(){return Object.values(S.feeds).reduce((a,b)=>a+b,0)}
+function spent(){return (S.wd||[]).reduce((a,b)=>a+b.a,0)}
+function balance(){return total()-spent()}
+const REASONS=['Khẩn cấp','Mua đồ cần thiết','Trả nợ','Đi chơi, mua sắm','Khác'];
+const ddmm=k=>k.slice(8)+'/'+k.slice(5,7);
 
 // ====== Đồng bộ lên máy chủ để nhắc ======
 async function sync(){
@@ -219,7 +229,10 @@ function render(){
     <p style="text-align:center;margin:6px 0 0"><button class="link" id="bUndo">Bấm nhầm? Huỷ lần cho ăn gần nhất</button></p>`
     :`<button class="pri big" id="bFeed">Cho heo ăn ${vnd(todayAmt())}</button>
     <p style="text-align:center;margin:6px 0 0"><button class="link" id="bMore">Cho ăn số tiền khác</button></p>`}
-  <div class="card stats"><div><b>${vnd(total())}</b><span class="mut">Đã nuôi</span></div><div><b>${streak()}</b><span class="mut">Ngày liên tiếp</span></div><div><b>${Object.keys(S.feeds).length}</b><span class="mut">Ngày no</span></div></div>
+  <div class="card"><div class="bal"><span class="mut">Trong heo đang có</span><b>${vnd(balance())}</b></div>
+    <div class="stats"><div><b>${vnd(total())}</b><span class="mut">Đã nuôi</span></div><div><b class="neg">${vnd(spent())}</b><span class="mut">Đã rút</span></div><div><b>${streak()}</b><span class="mut">Ngày liên tiếp</span></div></div>
+    <p style="text-align:center;margin:10px 0 0"><button id="bWd" class="sm">💸 Rút tiền ra</button></p></div>
+  ${histCard()}
   <div class="card"><h2>28 ngày qua</h2><div class="cal">${cal()}</div><p class="mut" style="margin:8px 0 0">Hồng: được ăn · Đỏ: bị bỏ đói</p></div>
   ${notifCard()}`;
   $('pigBox').appendChild($('pigTpl').content.cloneNode(true));
@@ -227,7 +240,47 @@ function render(){
   $('bFeed')&&($('bFeed').onclick=()=>openQR(false));
   $('bMore')&&($('bMore').onclick=()=>openQR(true));
   $('bUndo')&&($('bUndo').onclick=undoLast);
+  $('bWd').onclick=openWd;
+  document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wd,w=S.wd[i];if(w&&confirm(`Xoá lần rút ${vnd(w.a)} ngày ${ddmm(w.d)}? (dùng khi ghi nhầm)`)){S.wd.splice(i,1);save();render()}});
   $('bPush')&&($('bPush').onclick=enablePush);
+}
+function histCard(){
+  const items=[...(S.log||[]).map(x=>({...x,k:'f'})),...(S.wd||[]).map((x,i)=>({...x,k:'w',i}))].sort((a,b)=>b.ts-a.ts).slice(0,30);
+  if(!items.length)return '';
+  return `<div class="card"><h2>Lịch sử</h2><div class="hist">${items.map(x=>x.k==='f'
+    ?`<div><span>${ddmm(x.d)}</span><span>🍪 Cho ăn</span><b class="pos">+${vnd(x.a)}</b><span></span></div>`
+    :`<div><span>${ddmm(x.d)}</span><span>💸 ${esc(x.r)}${x.n?' · '+esc(x.n):''}</span><b class="neg">−${vnd(x.a)}</b><button class="link" data-wd="${x.i}" aria-label="Xoá lần rút này">✕</button></div>`).join('')}</div></div>`}
+function openWd(){
+  const bal=balance(),el=document.createElement('div');el.className='sheet';
+  el.innerHTML=`<div><h2 style="text-align:center">Rút tiền ra khỏi heo</h2>
+  <p class="mut" style="text-align:center;margin:0">Trong heo đang có <b>${vnd(bal)}</b></p>
+  <label for="wAmt">Số tiền rút (đ)</label>
+  <input id="wAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="Nhập số tiền" style="font-size:22px;font-weight:700;text-align:center">
+  <label for="wR">Rút để làm gì?</label>
+  <select id="wR">${REASONS.map(r=>`<option>${r}</option>`).join('')}</select>
+  <label for="wN">Ghi chú (không bắt buộc)</label>
+  <input id="wN" maxlength="80" placeholder="VD: tiền học cho con">
+  <p id="wMsg" class="bad" style="min-height:1.2em;margin:8px 0 0"></p>
+  <button class="pri big" id="wGo">Rút tiền</button>
+  <p style="text-align:center;margin:8px 0 0"><button class="link" id="wX">Thôi, để heo giữ</button></p></div>`;
+  document.body.appendChild(el);
+  const amt=()=>Math.round(+$('wAmt').value.replace(/\D/g,'')||0);
+  $('wAmt').oninput=()=>{const n=$('wAmt').value.replace(/\D/g,'');$('wAmt').value=n?(+n).toLocaleString('vi-VN'):'';$('wMsg').textContent=amt()>bal?'Heo chỉ có '+vnd(bal)+' thôi.':''};
+  setTimeout(()=>$('wAmt').focus(),300);
+  el.onclick=e=>{if(e.target===el)el.remove()};
+  $('wX').onclick=()=>el.remove();
+  let step=0,tm;
+  $('wGo').onclick=()=>{
+    const a=amt();
+    if(a<1000){$('wMsg').textContent='Nhập số tiền từ 1.000đ.';return}
+    if(a>bal){$('wMsg').textContent='Heo chỉ có '+vnd(bal)+' thôi.';return}
+    if(step===0){step=1;let n=5;const b=$('wGo');b.disabled=true;$('wMsg').textContent=`Chắc chưa? 🥺 Rút ${vnd(a)} để "${$('wR').value}"…`;
+      const tick=()=>{b.textContent=n>0?`Chờ ${n} giây…`:`Đồng ý rút ${vnd(a)}`;if(n--<=0){b.disabled=false;return}tm=setTimeout(tick,1000)};tick();
+      ['wAmt','wR'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(tm);step=0;b.disabled=false;b.textContent='Rút tiền';$('wMsg').textContent=''},{once:true}));
+      return}
+    S.wd=S.wd||[];S.wd.push({d:today(),a,r:$('wR').value,n:$('wN').value.trim(),ts:Date.now()});save();el.remove();render();
+    const p=document.querySelector('svg.pig');p&&p.classList.add('thin');setTimeout(()=>p&&p.classList.remove('thin'),1800);
+  };
 }
 function cal(){let h='';const t=today();for(let i=27;i>=0;i--){const k=addDays(t,-i),f=S.feeds[k];
   const cls=f?'f':(k<t&&k>=S.created?'m':'');h+=`<span class="${cls}${k===t?' t':''}" title="${k}">${+k.slice(8)}</span>`}return h}
