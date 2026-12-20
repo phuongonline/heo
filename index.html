@@ -64,6 +64,8 @@ svg.pig.eat{animation:eat .7s ease 2!important}
 .sheet>div{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;max-width:300px;margin:8px auto}
 .qr img{width:100%;display:block}
+.bankgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bankbtn{display:block;text-align:center;padding:12px 8px;border-radius:12px;background:#f6e3ea;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .kv{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:15px}
 .kv button{min-height:34px;padding:4px 10px;font-size:14px}
 .ok{color:#2e7d32;font-weight:600}.warn{background:#fff4e0;border:1px solid #f3d19c;border-radius:14px;padding:12px;font-size:15px}
@@ -144,6 +146,9 @@ const API_KEY='AIzaSyBG7SnjgxJ4kUH-yncRzn4eMxAQYFf-2mA', PROJECT='phuong-online'
 const VAPID_PUBLIC='BBhagFxQKAdadl2oBUgq2TMK6dKFZuu4Ayqen9mnab2_czBQoYJgcxWudKMge8ZtAvmA3x0Nn3PdWYRgkaMSl60';
 const BANKS=[["970436","Vietcombank"],["970415","VietinBank"],["970418","BIDV"],["970405","Agribank"],["970407","Techcombank"],["970422","MB Bank"],["970416","ACB"],["970432","VPBank"],["970423","TPBank"],["970403","Sacombank"],["970441","VIB"],["970443","SHB"],["970437","HDBank"],["970448","OCB"],["970426","MSB"],["970440","SeABank"],["970431","Eximbank"],["970449","LPBank"],["970428","Nam A Bank"],["970409","Bac A Bank"],["970425","ABBANK"],["970454","BVBank (Viet Capital)"],["970452","KienlongBank"],["970412","PVcomBank"],["970419","NCB"],["970427","VietABank"],["970433","Vietbank"],["970438","BaoViet Bank"],["970400","Saigonbank"],["970430","PGBank"],["970429","SCB"],["546034","CAKE by VPBank"],["546035","Ubank by VPBank"],["963388","Timo"],["970424","Shinhan Bank"],["970457","Woori Bank"],["422589","CIMB"],["970458","UOB"]];
 
+// [appId, tên hiển thị, tự điền sẵn?] theo danh sách deeplink của VietQR
+const APPS=[["bidv","BIDV",1],["tpb","TPBank",0],["vib-2","MyVIB",0],["tcb","Techcombank",0],["mb","MB Bank",1],["vcb","Vietcombank",0],["icb","VietinBank",1],["acb","ACB ONE",1],["vpb","VPBank NEO",0],["vba","Agribank",0],["cake","Cake",0]];
+const dl=(app,amt)=>`https://dl.vietqr.io/pay?app=${app}&ba=${encodeURIComponent(S.acc)}@${S.bin}&am=${Math.round(amt)}&tn=${encodeURIComponent('Nuoi heo')}`;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vnd=n=>(Math.round(n)||0).toLocaleString('vi-VN')+'đ';
@@ -235,12 +240,17 @@ function openQR(){
   <div class="kv"><span class="mut">Ngân hàng</span><b>${esc(bankName(S.bin))}</b><span></span>
   <span class="mut">Số TK</span><b>${esc(S.acc)}</b><button data-c="${esc(S.acc)}">Chép</button>
   <span class="mut">Số tiền</span><b>${vnd(a)}</b><button data-c="${a}">Chép</button></div>
+  <button class="big" id="bApps" style="margin-top:12px">🏦 Chuyển khoản bằng app ngân hàng</button>
+  <div id="appList" hidden style="margin-top:10px"><div class="bankgrid">${APPS.map(x=>`<a class="bankbtn" href="${esc(dl(x[0],a))}" data-acc="${esc(S.acc)}">${esc(x[1])}${x[2]?' ⚡':''}</a>`).join('')}</div>
+  <p class="mut" style="margin:8px 0 0">⚡ App tự điền sẵn số tài khoản và số tiền. App khác chỉ mở lên: số tài khoản đã được chép sẵn, bạn dán vào, hoặc quét ảnh QR.</p></div>
   <p class="mut">Cách quét mã trên chính điện thoại này: <b>nhấn giữ ảnh QR → Lưu vào Ảnh</b>, mở app ngân hàng → Quét QR → chọn <b>ảnh</b> vừa lưu. Hoặc chép số TK và số tiền để chuyển.</p>
   <button class="pri big" id="bDone">✓ Tôi đã chuyển xong</button>
   <p style="text-align:center;margin:8px 0 0"><button class="link" id="bClose">Để sau</button></p></div>`;
   document.body.appendChild(el);
   el.onclick=e=>{if(e.target===el)el.remove();const c=e.target.closest('[data-c]');if(c){navigator.clipboard?.writeText(c.dataset.c).then(()=>{c.textContent='Đã chép'})}};
   $('bClose').onclick=()=>el.remove();
+  $('bApps').onclick=()=>{$('appList').hidden=!$('appList').hidden};
+  el.querySelectorAll('.bankbtn').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard?.writeText(S.acc).catch(()=>{})}));
   $('bDone').onclick=()=>{el.remove();feed(a)};
 }
 function feed(a){
